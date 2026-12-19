@@ -11,7 +11,6 @@ import { useSpring, animated } from "@react-spring/web";
 import { FaTrash } from "react-icons/fa";
 import { VectorIcon, ThreeCirclesIcon } from "@/components/Icons";
 import BabbleLogo from "@/components/BableLogo";
-import useSound from "use-sound";
 interface ContainerProps {
   children: React.ReactNode;
   showBorder?: boolean;
@@ -19,8 +18,10 @@ interface ContainerProps {
 // Helper Components
 
 // Container component for consistent styling
-const Container = React.memo<ContainerProps>(
-  ({ children, showBorder = true }) => {
+const Container = React.memo<ContainerProps>(function Container({
+  children,
+  showBorder = true,
+}) {
     const borderClass = showBorder
       ? "border border-white border-opacity-100"
       : "";
@@ -39,7 +40,7 @@ const Container = React.memo<ContainerProps>(
   }
 );
 // WaveAnimation component for visual feedback during recording
-const WaveAnimation = React.memo(() => {
+const WaveAnimation = React.memo(function WaveAnimation() {
   const [waveParams, setWaveParams] = useState({ height: 20, frequency: 1 });
 
   useEffect(() => {
@@ -93,6 +94,23 @@ const WaveAnimation = React.memo(() => {
     </svg>
   );
 });
+const ScatteredDots = React.memo(function ScatteredDots() {
+  const dots = useMemo(
+    () =>
+      Array.from({ length: 1000 }, (_, i) => (
+        <div
+          key={i}
+          className="absolute rounded-full bg-white w-[1px] h-[1px] sm:w-[2px] sm:h-[2px] md:w-[3px] md:h-[3px] lg:w-[4px] lg:h-[4px] opacity-10"
+          style={{
+            left: `${Math.random() * 100}%`,
+            top: `${Math.random() * 100}%`,
+          }}
+        />
+      )),
+    []
+  );
+  return <>{dots}</>;
+});
 // Type definitions and interfaces
 type RecordingStatus = "idle" | "countdown" | "recording" | "stopped";
 // Main AudioRecorder component
@@ -137,23 +155,23 @@ const AudioRecorder = () => {
   }, []);
 
   // ScatteredDots component for background visual effect
-  const ScatteredDots = React.memo(() => {
-    const dots = useMemo(
-      () =>
-        Array.from({ length: 1000 }, (_, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full bg-white w-[1px] h-[1px] sm:w-[2px] sm:h-[2px] md:w-[3px] md:h-[3px] lg:w-[4px] lg:h-[4px] opacity-10"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-            }}
-          ></div>
-        )),
-      []
-    );
-    return <>{dots}</>;
-  });
+  // const ScatteredDots = React.memo(() => {
+  //   const dots = useMemo(
+  //     () =>
+  //       Array.from({ length: 1000 }, (_, i) => (
+  //         <div
+  //           key={i}
+  //           className="absolute rounded-full bg-white w-[1px] h-[1px] sm:w-[2px] sm:h-[2px] md:w-[3px] md:h-[3px] lg:w-[4px] lg:h-[4px] opacity-10"
+  //           style={{
+  //             left: `${Math.random() * 100}%`,
+  //             top: `${Math.random() * 100}%`,
+  //           }}
+  //         ></div>
+  //       )),
+  //     []
+  //   );
+  //   return <>{dots}</>;
+  // });
   // Helper functions
 
   // Function to start the recording process
@@ -267,10 +285,7 @@ const AudioRecorder = () => {
   {
     /* Background dots */
   }
-  const renderScatteredDots = useMemo(
-    () => countdown === null && <ScatteredDots />,
-    [countdown]
-  );
+  // {countdown === null && <ScatteredDots />}
   const renderLogo = useMemo(
     () =>
       memoizedState.status === "idle" &&
@@ -291,7 +306,7 @@ const AudioRecorder = () => {
   // Main render function
   return (
     <>
-      {renderScatteredDots}
+      {countdown === null && <ScatteredDots />}
       {renderLogo}
       {/* Main container */}
       <Container
